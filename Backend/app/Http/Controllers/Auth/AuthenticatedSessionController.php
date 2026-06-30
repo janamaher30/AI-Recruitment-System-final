@@ -12,30 +12,36 @@ use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
 {
-    /**
-     * Display the login view.
-     */
-    public function create(): View
-    {
-        return view('auth.login');
-    }
+public function create()
+{
+    return response()->file(public_path('Login/login.html'));
+}
 
-    /**
-     * Handle an incoming authentication request.
-     */
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
 
         $request->session()->regenerate();
 
+      
+        $user = Auth::user();
+
+
+        if ($user->role === 'hr_admin' || $user->role === 'admin') {
+
+            return redirect()->intended('/admin/dashboard');
+        } 
+        
+        if ($user->role === 'candidate') {
+        
+            return redirect()->intended('/dashboard');
+        }
+
+      
         return redirect()->intended(RouteServiceProvider::HOME);
     }
 
-    /**
-     * Destroy an authenticated session.
-     */
-    public function destroy(Request $request): RedirectResponse
+      public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();
 
@@ -46,3 +52,4 @@ class AuthenticatedSessionController extends Controller
         return redirect('/');
     }
 }
+

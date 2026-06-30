@@ -2,9 +2,19 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Assessment extends Model
 {
-    protected $fillable = ['candidateId', 'jobId', 'duration', 'status', 'startTime', 'endTime', 'proctorFlags'];
+    use HasFactory;
+
+    protected $table = 'assessment_sessions';
+
+    protected $fillable = ['user_id', 'total_score', 'status', 'started_at'];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id', 'userId');
+    }
 }

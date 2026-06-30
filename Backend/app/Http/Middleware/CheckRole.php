@@ -10,7 +10,7 @@ class CheckRole
 {
     public function handle(Request $request, Closure $next, $role)
     {
-        if (!Auth::check() || strtoupper(Auth::user()->role) !== strtoupper($role)) {
+        if (!Auth::check() || Auth::user()->role !== $role) {
 
             return redirect('/dashboard');
         }

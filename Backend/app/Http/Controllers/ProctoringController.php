@@ -7,132 +7,130 @@ use App\Models\ProctoringViolation;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
-
+use App\Models\Application;
 class ProctoringController extends Controller
 {
-    // --- بدء جلسة امتحان جديدة ---
     public function startAssessment(Request $request)
     {
-        // التحقق من البيانات
-        $request->validate([
-            'job_id' => 'required|exists:jobs,id',
-            'duration' => 'required|integer',
+        $assessment = Assessment::create([
+            'user_id' => Auth::id(),
+            'job_id' => $request->job_id,
+            'status' => 'ACTIVE',
+            'started_at' => Carbon::now(),
+            'expires_at' => Carbon::now()->addMinutes($request->duration),
         ]);
 
-        // إنشاء الجلسة في جدول الـ assessments
-        $assessment = Assessment::create([
-            'candidateId' => Auth::id(),
-            'jobId' => $request->job_id,
-            'status' => 'ACTIVE',
-            'startTime' => Carbon::now(),
-            'endTime' => Carbon::now()->addMinutes($request->duration),
-            'proctorFlags' => 0,
-        ]);
+        $jobTitle = \DB::table('job_postings')->where('id', $request->job_id)->value('job_title');
 
         return response()->json([
-            'message' => 'Assessment started successfully',
+            'message' => "Starting assessment for $jobTitle",
             'assessmentId' => $assessment->id,
-            'endTime' => $assessment->endTime,
         ], 201);
     }
 
-    // --- تسجيل مخالفة (خروج من الصفحة) ---
     public function logViolation(Request $request)
     {
-        // Validation بسيط عشان ميعلقش
-        $request->validate([
-            'assessmentId' => 'required',
-            'type' => 'required|string', // TAB_SWITCH, FOCUS_LOSS...
-        ]);
+        try {
+            $assessmentId = $request->input('assessmentId');
+            $rawType = $request->input('type');
+            $user = auth()->user();
 
-        // البحث عن الجلسة النشطة
-        $assessment = Assessment::where('id', $request->assessmentId)
-            ->where('candidateId', Auth::id())
-            ->first();
+            if (!$user)
+                return response()->json(['error' => 'User not authenticated'], 401);
 
-        if (!$assessment) {
-            return response()->json(['message' => 'Active session not found'], 404);
+            $mappedType = 'WINDOW_LEAVE';
+            if (str_contains($rawType, 'Tab')) {
+                $mappedType = 'TAB_SWITCH';
+            } elseif (str_contains($rawType, 'Focus')) {
+                $mappedType = 'FOCUS_LOSS';
+            }
+
+            \DB::table('proctoring_violations')->insert([
+                'violationId' => (string) \Illuminate\Support\Str::uuid(),
+                'assessmentId' => $assessmentId,
+                'candidateId' => $user->userId,
+                'type' => $mappedType,
+                'is_flagged' => true,
+                'occurred_at' => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            \DB::table('assessments')->where('id', $assessmentId)->update(['status' => 'FAILED']);
+
+            \App\Models\Notification::create([
+                'userId' => $user->userId,
+                'type' => 'RED_FLAG_RAISED',
+                'message' => "🚨 CRITICAL: Assessment terminated. Reason: $rawType",
+            ]);
+
+            return response()->json(['status' => 'success', 'message' => 'Logged perfectly!']);
+
+        } catch (\Exception $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
         }
-
-        // زيادة عداد المخالفات
-        $assessment->proctorFlags += 1;
-
-        // لو زادت عن 3، علم على الامتحان إنه مشبوه
-        $isFlagged = $assessment->proctorFlags >= 3;
-        if ($isFlagged) {
-            $assessment->status = 'FLAGGED';
-        }
-        $assessment->save();
-
-        // حفظ المخالفة في جدول proctoring_violations
-        // ملاحظة: تأكد من أسماء الأعمدة في الموديل عندك لتطابق الصورة
-        $violation = ProctoringViolation::create([
-            'assessmentid' => $request->assessmentId,
-            'candidateid' => Auth::id(),
-            'type' => $request->type,
-            'duration_seconds' => $request->duration_seconds ?? 0,
-            'violation_count' => $assessment->proctorFlags,
-            'is_flagged' => $isFlagged,
-            'occurred_at' => Carbon::now(),
-        ]);
-
-        return response()->json([
-            'message' => $isFlagged ? 'Assessment FLAGGED' : 'Violation Logged',
-            'proctorFlags' => $assessment->proctorFlags,
-            'warning' => "تحذير {$assessment->proctorFlags}/3: التزم بصفحة الامتحان"
-        ], 200);
     }
-
-    // --- إنهاء الامتحان ---
     public function submitAssessment(Request $request)
     {
-        $request->validate([
-            'assessmentId' => 'required',
-            'score' => 'required|numeric',
-        ]);
+        $userId = auth()->id();
+        if (!$userId)
+            return response()->json(['message' => 'User not found'], 401);
 
-        $assessment = Assessment::where('id', $request->assessmentId)
-            ->where('candidateId', Auth::id())
-            ->first();
+        $score = $this->calculateScore($request->answers);
+        $now = now();
 
-        if (!$assessment) {
-            return response()->json(['message' => 'Assessment not found'], 404);
+        \DB::beginTransaction();
+
+        try {
+            \DB::table('assessments')->insert([
+                'candidate_id' => $userId,
+                'total_score' => $score,
+                'status' => 'under review',
+                'started_at' => $now,
+                'created_at' => $now,
+                'updated_at' => $now
+            ]);
+
+            \DB::table('assessment_sessions')->insert([
+                'user_id' => $userId,
+                'total_score' => $score,
+                'status' => 'under review',
+                'started_at' => $now,
+                'created_at' => $now,
+                'updated_at' => $now
+            ]);
+
+            \DB::table('applications')
+                ->where('user_id', $userId)
+                ->update(['status' => 'Under Review']);
+
+            \DB::commit();
+
+            return response()->json(['message' => 'Success! Both tables updated.']);
+
+        } catch (\Exception $e) {
+            \DB::rollBack();
+            return response()->json([
+                'error' => 'Database Error!',
+                'details' => $e->getMessage()
+            ], 500);
+        }
+    }
+    private function calculateScore($answers)
+    {
+        if (!$answers || !is_array($answers)) {
+            return 0;
         }
 
-        $assessment->score = $request->score;
-        $assessment->status = $assessment->status === 'FLAGGED' ? 'FLAGGED' : 'COMPLETED';
-        $assessment->endTime = Carbon::now();
-        $assessment->save();
+        $totalScore = 0;
+        $pointsPerQuestion = 10;
 
-        return response()->json(['message' => 'Submitted successfully', 'status' => $assessment->status], 200);
-    }
-
-    // --- heartbeat timer check ---
-    public function checkTimer(Request $request)
-    {
-        $request->validate([
-            'assessmentId' => 'required',
-        ]);
-
-        $assessment = Assessment::where('id', $request->assessmentId)->first();
-        if (!$assessment) {
-            return response()->json(['message' => 'Assessment not found'], 404);
+        foreach ($answers as $questionId => $selectedOptionId) {
+            if (!empty($selectedOptionId)) {
+                $totalScore += $pointsPerQuestion;
+            }
         }
 
-        $expired = Carbon::now()->greaterThan(Carbon::parse($assessment->endTime));
-
-        return response()->json([
-            'assessmentId' => $assessment->id,
-            'expired' => $expired,
-            'endTime' => $assessment->endTime,
-            'status' => $assessment->status,
-        ], 200);
-    }
-
-    // --- عرض الامتحانات المشبوهة للأدمن ---
-    public function getFlaggedAssessments()
-    {
-        $flagged = Assessment::where('status', 'FLAGGED')->get();
-        return response()->json(['flagged' => $flagged], 200);
+        return $totalScore;
     }
 }

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Recruit AI | Modern Hiring</title>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+            rel="stylesheet">
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+        <link rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+            <style>:root {
+    --primary: #5D59FF;
+    --primary-soft: #EEEDFF;
+    --text-dark: #1A1D3D;
+    --text-muted: #64748B;
+    --bg-white: #FFFFFF;
+}
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: #F8FAFC; 
+    color: var(--text-dark);
+    overflow-x: hidden;
+}
+.light-gradient-bg {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: -1;
+    background-color: #F8FAFC;
+}
+.blob {
+    position: absolute;
+    width: 500px; height: 500px;
+    filter: blur(80px);
+    opacity: 0.4;
+    border-radius: 50%;
+    z-index: -1;
+    animation: moveBlobs 20s infinite alternate;
+}
+.b1 { background: #E0E7FF; top: -10%; left: -10%; }
+.b2 { background: #F0F9FF; bottom: -10%; right: -10%; animation-delay: 2s; }
+.b3 { background: #F5F3FF; top: 40%; left: 30%; animation-delay: 4s; }
+
+@keyframes moveBlobs {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(50px, 100px) scale(1.1); }
+}
+
+.navbar { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); }
+.navbar-brand span { color: var(--primary); }
+
+.btn-primary-pill {
+    background: var(--primary); color: white; border-radius: 100px;
+    padding: 10px 24px; text-decoration: none; font-weight: 600;
+}
+
+.hero-section { padding: 160px 0 100px; }
+
+.badge-light {
+    background: var(--primary-soft); color: var(--primary);
+    padding: 8px 20px; border-radius: 100px; width: fit-content; font-weight: 700; font-size: 14px;
+}
+
+.text-primary-gradient {
+    background: linear-gradient(90deg, #5D59FF, #A855F7);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.btn-main {
+    background: var(--primary); 
+    color: white;
+    padding: 16px 36px;
+    border-radius: 14px;
+    text-decoration: none;
+    font-weight: 700;
+    box-shadow: 0 10px 30px rgba(93, 89, 255, 0.2); 
+    transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1); 
+    display: inline-block;
+}
+.btn-main:hover {
+    background: #4F46E5; 
+    color: white; 
+    transform: translateY(-5px); 
+    box-shadow: 0 20px 40px rgba(93, 89, 255, 0.4); 
+    text-decoration: none; 
+}
+.btn-primary-pill {
+    background: var(--primary);
+    color: white;
+    border-radius: 100px; 
+    padding: 10px 24px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: 0.3s ease;
+    display: inline-block;
+}
+.btn-primary-pill:hover {
+    background: #4F46E5;
+    color: white;
+    box-shadow: 0 4px 15px rgba(93, 89, 255, 0.3); 
+    text-decoration: none;
+}
+.white-card {
+    background: white;
+    padding: 40px;
+    border-radius: 24px;
+    border: 1px solid #F1F5F9;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.02);
+    transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1); 
+    position: relative;
+    overflow: hidden;
+}
+.white-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 60px rgba(93, 89, 255, 0.15); 
+    border-color: var(--primary-soft);
+}
+.white-card::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 0;
+    background: var(--primary);
+    transition: height 0.3s ease;
+}
+.white-card:hover::after {
+    height: 4px;
+}
+.white-card:hover .icon-box {
+    transform: scale(1.1);
+    transition: 0.3s ease;
+}
+.purple { background: #F5F3FF; color: #8B5CF6; }
+.blue { background: #F0F9FF; color: #0EA5E9; }
+.green { background: #F0FDF4; color: #22C55E; }
+
+.py-100 { padding: 100px 0; }
+.step-number {
+    font-size: 60px;
+    font-weight: 800;
+    color: var(--primary-soft);
+    position: relative;
+    z-index: 1;
+}
+.step-item:hover .step-number {
+    color: var(--primary);
+    transition: 0.3s;
+}
+
+.feature-icon-small {
+    background: var(--primary-soft);
+    color: var(--primary);
+    width: 45px; height: 45px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 20px;
+}
+
+.bg-white-transparent {
+    background: rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(5px);
+}
+
+.cta-box {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+    border: 1px solid #E2E8F0;
+    position: relative;
+    overflow: hidden;
+}
+
+.cta-box::before {
+    content: "";
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(93, 89, 255, 0.05) 0%, transparent 70%);
+    z-index: 0;
+}
+
+.cta-box * { position: relative; z-index: 1; }
+
+.feature-image-placeholder {
+    transition: transform 0.5s ease;
+}
+
+.feature-image-placeholder:hover {
+    transform: scale(1.02) rotate(-1deg);
+}
+.footer {
+    background: #FFFFFF; 
+    border-top: 1px solid #F1F5F9;
+    width: 100%;
+    position: relative;
+    z-index: 10;
+}
+
+.footer-icons-row {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+}
+
+.footer-icons-row i {
+    font-size: 22px;
+    color: #94A3B8;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.footer-icons-row i:hover {
+    color: var(--primary);
+    transform: scale(1.2);
+}
+
+.footer-nav-links a {
+    text-decoration: none;
+    color: var(--text-dark);
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.footer-nav-links a:hover {
+    color: var(--primary);
+}
+
+.x-small {
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+</style>
+    </head>
+    <body>
+        <div class="light-gradient-bg">
+            <div class="blob b1"></div>
+            <div class="blob b2"></div>
+            <div class="blob b3"></div>
+        </div>
+        <nav class="navbar navbar-expand-lg fixed-top py-3">
+            <div class="container">
+                <a class="navbar-brand fw-bold fs-3"
+                    href="#">Recruit<span>AI</span></a>
+                <div class="ms-auto">
+                    <a href="../Login/login.html"
+                        class="nav-link d-inline-block me-4 fw-semibold text-dark">Login</a>
+                    <a href="../signup/signup.html"
+                        class="btn btn-primary-pill">Join Now</a>
+                </div>
+            </div>
+        </nav>
+
+        <header class="hero-section text-center">
+            <div class="container">
+                <div class="badge-light mb-4 mx-auto">✨ Next-Gen Recruitment
+                    AI</div>
+                <h1 class="display-2 fw-extrabold mb-4 text-dark">Hiring with
+                    <br> <span class="text-primary-gradient">Architectural
+                        Precision.</span></h1>
+                <p class="lead text-secondary mb-5 mx-auto"
+                    style="max-width: 650px;">
+                    A clean, intelligent ecosystem connecting HR, Interviewers,
+                    and Candidates in one seamless flow.
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="../signup/signup.html" class="btn-main">Get Started
+                        Free</a>
+                </div>
+            </div>
+        </header>
+        <section class="py-5">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="white-card">
+                            <div class="icon-box purple"><i
+                                    class="bi bi-cpu"></i></div>
+                            <h3>HR Intelligence</h3>
+                            <p class="text-muted">Automated workflows and smart
+                                candidate filtering at your fingertips.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="white-card">
+                            <div class="icon-box blue"><i
+                                    class="bi bi-code-slash"></i></div>
+                            <h3>Technical Panel</h3>
+                            <p class="text-muted">Live collaborative assessments
+                                with real-time skill scoring.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="white-card">
+                            <div class="icon-box green"><i
+                                    class="bi bi-person-check"></i></div>
+                            <h3>Candidate Hub</h3>
+                            <p class="text-muted">Transparent tracking and
+                                automated updates for every applicant.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="py-100 position-relative">
+            <div class="container">
+                <div class="text-center mb-5">
+                    <span class="badge-light mb-2">Process</span>
+                    <h2 class="fw-bold display-5">From Post to Hire in <span
+                            class="text-primary-gradient">3 Steps.</span></h2>
+                </div>
+                <div class="row g-5 mt-4">
+                    <div class="col-md-4 text-center step-item">
+                        <div class="step-number">01</div>
+                        <h4 class="fw-bold mt-4">Architect the Role</h4>
+                        <p class="text-muted">Define your technical needs and
+                            let AI build the ideal candidate persona.</p>
+                    </div>
+                    <div class="col-md-4 text-center step-item">
+                        <div class="step-number">02</div>
+                        <h4 class="fw-bold mt-4">Neural Screening</h4>
+                        <p class="text-muted">Our AI ranks candidates based on
+                            real skill markers, not just keywords.</p>
+                    </div>
+                    <div class="col-md-4 text-center step-item">
+                        <div class="step-number">03</div>
+                        <h4 class="fw-bold mt-4">Precision Selection</h4>
+                        <p class="text-muted">Conduct live technical assessments
+                            and hire with 100% confidence.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="py-5 bg-white-transparent">
+            <div class="container">
+                <div class="row align-items-center g-5">
+                    <div class="col-lg-6">
+                        <h2 class="display-5 fw-bold mb-4">The Intelligence
+                            Behind <br> The <span
+                                class="text-primary">Canvas.</span></h2>
+                        <div class="feature-item d-flex mb-4">
+                            <div class="feature-icon-small me-3"><i
+                                    class="bi bi-shield-lock"></i></div>
+                            <div>
+                                <h5 class="fw-bold">Enterprise Grade
+                                    Security</h5>
+                                <p class="text-muted small">Your data and
+                                    candidate privacy are protected with
+                                    architectural-level encryption.</p>
+                            </div>
+                        </div>
+                        <div class="feature-item d-flex mb-4">
+                            <div class="feature-icon-small me-3"><i
+                                    class="bi bi-graph-up-arrow"></i></div>
+                            <div>
+                                <h5 class="fw-bold">Real-time Skill Matrix</h5>
+                                <p class="text-muted small">Instantly visualize
+                                    a candidate's strengths across different
+                                    tech stacks during the interview.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div
+                            class="feature-image-placeholder shadow-lg rounded-5 overflow-hidden">
+                            <img src="../../assets/photo2.png" class="img-fluid"
+                                alt="Dashboard">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-100">
+            <div class="container text-center">
+                <div class="cta-box p-5 rounded-5">
+                    <h2 class="display-4 fw-extrabold mb-4">Ready to build your
+                        <br> <span class="text-primary-gradient">future
+                            team?</span></h2>
+                    <p class="lead mb-5 text-muted">Join 500+ companies scaling
+                        their engineering teams with RecruitAI.</p>
+                    <a href="../signup/signup.html"
+                        class="btn-main shadow-lg">Start Your Free Trial</a>
+                </div>
+            </div>
+        </section>
+        <footer class="footer mt-5">
+            <div class="container-fluid px-5"> <div
+                    class="row align-items-center py-5">
+                    <div
+                        class="col-md-4 text-center text-md-start mb-4 mb-md-0">
+                        <a class="navbar-brand fw-bold fs-3 text-dark"
+                            href="#">Recruit<span>AI</span></a>
+                        <p class="text-muted small mb-0">Architectural Precision
+                            in Hiring.</p>
+                    </div>
+
+                    <div class="col-md-4 text-center">
+                        <div class="footer-icons-row">
+                            <i class="bi bi-github" title="GitHub"></i>
+                            <i class="bi bi-slack" title="Slack"></i>
+                            <i class="bi bi-linkedin" title="LinkedIn"></i>
+                            <i class="bi bi-git" title="Git"></i>
+                            <i class="bi bi-code-square" title="VS Code"></i>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 text-center text-md-end">
+                        <div class="footer-nav-links mb-2">
+                            <a href="#">System Status</a>
+                            <span class="mx-2 text-light">|</span>
+                            <a href="#">Privacy Policy</a>
+                        </div>
+                        <p class="x-small text-muted mb-0">© 2026 RecruitAI
+                            Ecosystem.</p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </body>
+</html>

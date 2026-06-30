@@ -2,21 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\JobPosting;
 use App\Models\JobRequisition;
+use App\Models\JobPost;
 use App\Models\AuditLog;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class JobRequisitionController extends Controller
 {
     public function store(Request $request)
     {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'required',
-        ]);
-
-        JobRequisition::create([
+        $job = JobRequisition::create([
             'title' => $request->title,
             'description' => $request->description,
             'status' => 'Draft',
@@ -29,7 +26,6 @@ class JobRequisitionController extends Controller
     public function update(Request $request, $id)
     {
         $job = JobRequisition::findOrFail($id);
-
         $job->update([
             'title' => $request->title,
             'description' => $request->description,
@@ -41,32 +37,40 @@ class JobRequisitionController extends Controller
 
     public function approve($id)
     {
-        $job = JobRequisition::findOrFail($id);
-        $oldStatus = $job->status;
+        $jobReq = JobRequisition::findOrFail($id);
+        $oldStatus = $jobReq->status;
 
-        $job->update(['status' => 'Live']);
+        $jobReq->update(['status' => 'Live']);
+
+        JobPosting::create([
+            'title' => $jobReq->title,
+            'description' => $jobReq->description,
+            'location' => 'Remote',
+            'company' => 'AI Recruitment',
+            'admin_id' => Auth::id(),
+            'requisition_id' => $jobReq->id,
+        ]);
 
         AuditLog::create([
-            'job_requisition_id' => $job->id,
-            'application_id' => null,
-            'action_type' => 'Job Approved',
+            'job_requisition_id' => $jobReq->id,
+            'action_type' => 'Job Approved and Posted',
             'user_id' => Auth::id(),
             'old_state' => $oldStatus,
             'new_state' => 'Live',
         ]);
 
-        return redirect()->back()->with('success', 'Job is now LIVE.');
+        return redirect()->back()->with('success', 'Job is now LIVE and Posted for Candidates.');
     }
 
     public function close($id)
     {
-        $job = JobRequisition::findOrFail($id);
-        $oldStatus = $job->status;
+        $jobReq = JobRequisition::findOrFail($id);
+        $oldStatus = $jobReq->status;
 
-        $job->update(['status' => 'Closed']);
+        $jobReq->update(['status' => 'Closed']);
 
         AuditLog::create([
-            'job_requisition_id' => $job->id,
+            'job_requisition_id' => $jobReq->id,
             'application_id' => null,
             'action_type' => 'Job Closed',
             'user_id' => Auth::id(),

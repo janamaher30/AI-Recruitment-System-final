@@ -53,8 +53,7 @@
         window.onblur = function () {
             document.getElementById('warning-msg').classList.remove('hidden');
 
-            // لازم نبعت الـ UUID مش الـ ID العادي
-            // لو جدول الـ assessments فيه عمود اسمه assessmentId، نستخدمه هنا
+
             let data = {
                 assessmentId: "{{ $session->assessmentId ?? $session->id }}",
                 candidateId: "{{ Auth::id() }}",
@@ -76,7 +75,6 @@
                 .then(res => res.json())
                 .then(json => {
                     console.log("Response:", json);
-                    // لو طلع لك Warning في Alert يبقى مبروك الداتا وصلت
                     if (json.warning) alert(json.warning);
                 })
                 .catch(err => console.error("Error:", err));

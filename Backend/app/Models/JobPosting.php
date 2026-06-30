@@ -10,10 +10,10 @@ class JobPosting extends Model
     use HasFactory;
 
     protected $fillable = [
-        'title',
-        'description',
-        'skill_weights',
-        'status'       
+        'job_title',
+        'job_description',
+        'salary',
+        'skill_weights'
     ];
 
     protected $casts = [

@@ -9,27 +9,24 @@ use Carbon\Carbon;
 
 class NotificationEscalator implements ObserverInterface
 {
-    // this method is called automatically when any subject fires an event
     public function update(string $eventType, array $data): void
     {
-        match($eventType) {
-            'ASSESSMENT_FLAGGED'           => $this->handleAssessmentFlagged($data),
-            'FEEDBACK_REMINDER'            => $this->handleFeedbackReminder($data),
-            'FEEDBACK_ESCALATION'          => $this->handleFeedbackEscalation($data),
-            'SESSION_EXTENSION_REQUEST'    => $this->handleExtensionRequest($data),
-            'SESSION_EXTENSION_APPROVED'   => $this->handleExtensionApproved($data),
-            'SESSION_EXTENSION_REJECTED'   => $this->handleExtensionRejected($data),
-            'STATUS_CHANGE'                => $this->handleStatusChange($data),
-            'INTERVIEW_SCHEDULED'          => $this->handleInterviewScheduled($data),
-            'RED_FLAG_RAISED'              => $this->handleRedFlag($data),
-            default                        => null,
+        match ($eventType) {
+            'ASSESSMENT_FLAGGED' => $this->handleAssessmentFlagged($data),
+            'FEEDBACK_REMINDER' => $this->handleFeedbackReminder($data),
+            'FEEDBACK_ESCALATION' => $this->handleFeedbackEscalation($data),
+            'SESSION_EXTENSION_REQUEST' => $this->handleExtensionRequest($data),
+            'SESSION_EXTENSION_APPROVED' => $this->handleExtensionApproved($data),
+            'SESSION_EXTENSION_REJECTED' => $this->handleExtensionRejected($data),
+            'STATUS_CHANGE' => $this->handleStatusChange($data),
+            'INTERVIEW_SCHEDULED' => $this->handleInterviewScheduled($data),
+            'RED_FLAG_RAISED' => $this->handleRedFlag($data),
+            default => null,
         };
     }
 
-    // --- called when assessment proctoring violations exceed 3 ---
     private function handleAssessmentFlagged(array $data): void
     {
-        // notify HR admins
         $this->sendNotification(
             userId: $data['hrId'],
             triggeredBy: $data['candidateId'],
@@ -43,7 +40,6 @@ class NotificationEscalator implements ObserverInterface
         );
     }
 
-    // --- called 24hrs after interview if feedback not submitted ---
     private function handleFeedbackReminder(array $data): void
     {
         $this->sendNotification(
@@ -59,10 +55,8 @@ class NotificationEscalator implements ObserverInterface
         );
     }
 
-    // --- called 48hrs after interview if feedback still not submitted ---
     private function handleFeedbackEscalation(array $data): void
     {
-        // notify HR that interviewer hasn't submitted
         $this->sendNotification(
             userId: $data['hrId'],
             triggeredBy: $data['interviewerId'],
@@ -76,7 +70,6 @@ class NotificationEscalator implements ObserverInterface
         );
     }
 
-    // --- called when interviewer requests session extension ---
     private function handleExtensionRequest(array $data): void
     {
         $this->sendNotification(
@@ -92,7 +85,6 @@ class NotificationEscalator implements ObserverInterface
         );
     }
 
-    // --- called when HR approves the extension ---
     private function handleExtensionApproved(array $data): void
     {
         $this->sendNotification(
@@ -108,7 +100,6 @@ class NotificationEscalator implements ObserverInterface
         );
     }
 
-    // --- called when HR rejects the extension ---
     private function handleExtensionRejected(array $data): void
     {
         $this->sendNotification(
@@ -124,7 +115,6 @@ class NotificationEscalator implements ObserverInterface
         );
     }
 
-    // --- called when candidate moves to a new pipeline stage ---
     private function handleStatusChange(array $data): void
     {
         $this->sendNotification(
@@ -140,10 +130,8 @@ class NotificationEscalator implements ObserverInterface
         );
     }
 
-    // --- called when a new interview is scheduled ---
     private function handleInterviewScheduled(array $data): void
     {
-        // notify candidate
         $this->sendNotification(
             userId: $data['candidateUserId'],
             triggeredBy: $data['hrId'],
@@ -156,7 +144,6 @@ class NotificationEscalator implements ObserverInterface
             details: "Interview scheduled at {$data['scheduledAt']}"
         );
 
-        // also notify interviewer
         $this->sendNotification(
             userId: $data['interviewerUserId'],
             triggeredBy: $data['hrId'],
@@ -170,7 +157,6 @@ class NotificationEscalator implements ObserverInterface
         );
     }
 
-    // --- called when interviewer raises a red flag on a candidate ---
     private function handleRedFlag(array $data): void
     {
         $this->sendNotification(
@@ -186,7 +172,6 @@ class NotificationEscalator implements ObserverInterface
         );
     }
 
-    // --- shared helper: saves notification + audit log ---
     private function sendNotification(
         string $userId,
         ?string $triggeredBy,
@@ -197,26 +182,24 @@ class NotificationEscalator implements ObserverInterface
         ?string $affectedTable,
         ?string $details
     ): void {
-        // save notification to DB
         Notification::create([
             'notificationId' => Str::uuid(),
-            'userId'         => $userId,
-            'triggeredBy'    => $triggeredBy,
-            'type'           => $type,
-            'message'        => $message,
-            'is_read'        => false,
+            'userId' => $userId,
+            'triggeredBy' => $triggeredBy,
+            'type' => $type,
+            'message' => $message,
+            'is_read' => false,
         ]);
 
-        // log it in audit trail
         AuditLog::create([
-            'logId'          => Str::uuid(),
-            'userId'         => $triggeredBy,
-            'actionType'     => $actionType,
+            'logId' => Str::uuid(),
+            'userId' => $triggeredBy,
+            'actionType' => $actionType,
             'affectedRecord' => $affectedRecord,
-            'affectedTable'  => $affectedTable,
-            'previousValue'  => null,
-            'newValue'       => null,
-            'details'        => $details,
+            'affectedTable' => $affectedTable,
+            'previousValue' => null,
+            'newValue' => null,
+            'details' => $details,
         ]);
     }
 }

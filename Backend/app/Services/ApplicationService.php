@@ -1,10 +1,10 @@
- <?php
-
+<?php
 namespace App\Services;
 
 use App\Models\Application;
-use App\Models\AuditLog;
-use Exception;
+use App\Models\Message;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 class ApplicationService
 {

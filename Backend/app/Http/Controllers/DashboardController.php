@@ -5,68 +5,108 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Application;
 use App\Models\AuditLog;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Cache;
+use App\Models\Interview;
+use App\Models\Assessment;
+use App\Models\Job;
 
 class DashboardController extends Controller
 {
-    
-    public function index()
+    public function index(Request $request)
     {
-        $analytics = Cache::remember('hr_admin_stats', 86400, function () {
-            return [
-                'throughput' => $this->calculateThroughput(),
-                'bottlenecks' => $this->identifyBottlenecks(),
-                'sourceAttribution' => $this->calculateSourceAttribution(),
-            ];
-        });
+        $stats = [
+            'total_applications' => Application::count(),
+            'total_users'        => User::count(),
+            'hired'              => Application::where('status', 'Hired')->count(),
+            'rejected'           => Application::where('status', 'Rejected')->count(),
+        ];
 
-        return view('admin.dashboard', $analytics);
+        $throughput      = $this->calculateThroughput();
+        $bottlenecks     = $this->identifyBottlenecks();
+        $aiDistribution  = $this->getAIMatchDistribution();
+        $sourceAttribution = $this->getSourceAttribution();
+        $hiringStats     = $this->getHiringStats();
+        $diversityStats  = $this->getDiversityStats();
+
+        return view('admin.dashboard', compact(
+            'stats',
+            'throughput',
+            'bottlenecks',
+            'aiDistribution',
+            'sourceAttribution',
+            'hiringStats',
+            'diversityStats'
+        ));
     }
 
     private function calculateThroughput()
     {
-        return AuditLog::whereNotNull('application_id')
-            ->select('new_state', DB::raw('AVG(TIMESTAMPDIFF(HOUR, created_at, updated_at)) as avg_hours'))
-            ->groupBy('new_state')
-            ->get();
+        return DB::select("
+            SELECT 
+                old_state, 
+                new_state, 
+                AVG(TIMESTAMPDIFF(HOUR, created_at, updated_at)) as avg_hours_spent
+            FROM audit_logs 
+            WHERE application_id IS NOT NULL 
+            GROUP BY old_state, new_state
+        ");
     }
 
     private function identifyBottlenecks()
     {
-        return AuditLog::whereNotNull('application_id')
-            ->select('application_id', 'new_state', 'created_at')
-            ->where(DB::raw('TIMESTAMPDIFF(HOUR, created_at, NOW())'), '>', 120)
+        $fiveDaysAgo = now()->subDays(5);
+
+        return Application::whereNotIn('status', ['Hired', 'Rejected'])
+            ->where('updated_at', '<=', $fiveDaysAgo)
+            ->with(['user:id,name,email', 'job:id,title'])
+            ->get()
+            ->map(function ($app) {
+                $app->days_delayed = now()->diffInDays($app->updated_at);
+                return $app;
+            });
+    }
+
+    private function getAIMatchDistribution()
+    {
+        return Application::select(
+            DB::raw("CASE 
+                WHEN total_score >= 85 THEN 'Highly Qualified'
+                WHEN total_score >= 60 THEN 'Qualified'
+                ELSE 'Underqualified' END as talent_pool"),
+            DB::raw("count(*) as count")
+        )
+            ->groupBy('talent_pool')
             ->get();
     }
 
-    private function calculateSourceAttribution()
+    private function getSourceAttribution()
     {
-        return Application::select('source_token', 
-                DB::raw('count(*) as candidate_count'), 
-                DB::raw('avg(total_score) as avg_quality_score'))
+        return Application::select(
+            'source_token',
+            DB::raw('COUNT(*) as total_apps'),
+            DB::raw('AVG(total_score) as avg_intelligence_score')
+        )
             ->groupBy('source_token')
-            ->orderBy('avg_quality_score', 'desc')
+            ->orderBy('avg_intelligence_score', 'desc')
             ->get();
     }
-    public function index()
-{
-    return view('dashboard.index', [
-        'totalApplications' => Application::count(),
-        'averageMatchScore' => Application::avg('total_score'),
-        'recentLogs' => AuditLog::latest()->take(5)->get(),
-        'diversityStats' => User::select('ethnicity', \DB::raw('count(*) as total'))
-                                ->groupBy('ethnicity')
-                                ->get()
-    ]);
-}
-    public function getCompetencyGap($id)
-    {
-        $application = Application::with('jobRequisition')->findOrFail($id);
 
-        return response()->json([
-            'candidate_scores' => $application->competency_scores, 
-            'job_requirements' => $application->jobRequisition->total_weight, 
-        ]);
+    private function getHiringStats()
+    {
+        $total = Application::count();
+        if ($total == 0) return ['rejected_pct' => 0, 'hired_pct' => 0];
+
+        return [
+            'rejected_pct' => round((Application::where('status', 'Rejected')->count() / $total) * 100, 1),
+            'hired_pct'    => round((Application::where('status', 'Hired')->count() / $total) * 100, 1),
+        ];
+    }
+
+    private function getDiversityStats()
+    {
+        return User::select('gender', DB::raw('count(*) as count'))
+            ->groupBy('gender')
+            ->get();
     }
 }

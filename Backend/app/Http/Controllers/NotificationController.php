@@ -15,7 +15,6 @@ class NotificationController extends Controller
         $this->auditLogger = AuditLogger::getInstance();
     }
 
-    // --- get all notifications for a specific user ---
     public function getUserNotifications(Request $request)
     {
         $request->validate([
@@ -23,26 +22,25 @@ class NotificationController extends Controller
         ]);
 
         $notifications = Notification::where('userId', $request->userId)
-                                     ->orderBy('created_at', 'desc')
-                                     ->get();
+            ->orderBy('created_at', 'desc')
+            ->get();
 
         return response()->json([
             'notifications' => $notifications,
-            'unreadCount'   => $notifications->where('is_read', false)->count(),
+            'unreadCount' => $notifications->where('is_read', false)->count(),
         ], 200);
     }
 
-    // --- mark a single notification as read ---
     public function markAsRead(Request $request)
     {
         $request->validate([
             'notificationId' => 'required|string',
-            'userId'         => 'required|string',
+            'userId' => 'required|string',
         ]);
 
         $notification = Notification::where('notificationId', $request->notificationId)
-                                    ->where('userId', $request->userId)
-                                    ->first();
+            ->where('userId', $request->userId)
+            ->first();
 
         if (!$notification) {
             return response()->json([
@@ -58,7 +56,6 @@ class NotificationController extends Controller
         ], 200);
     }
 
-    // --- mark all notifications as read for a user ---
     public function markAllAsRead(Request $request)
     {
         $request->validate([
@@ -66,15 +63,14 @@ class NotificationController extends Controller
         ]);
 
         Notification::where('userId', $request->userId)
-                    ->where('is_read', false)
-                    ->update(['is_read' => true]);
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
 
         return response()->json([
             'message' => 'All notifications marked as read',
         ], 200);
     }
 
-    // --- get only unread notifications for a user ---
     public function getUnreadNotifications(Request $request)
     {
         $request->validate([
@@ -82,27 +78,26 @@ class NotificationController extends Controller
         ]);
 
         $notifications = Notification::where('userId', $request->userId)
-                                     ->where('is_read', false)
-                                     ->orderBy('created_at', 'desc')
-                                     ->get();
+            ->where('is_read', false)
+            ->orderBy('created_at', 'desc')
+            ->get();
 
         return response()->json([
             'unreadNotifications' => $notifications,
-            'unreadCount'         => $notifications->count(),
+            'unreadCount' => $notifications->count(),
         ], 200);
     }
 
-    // --- delete a notification ---
     public function deleteNotification(Request $request)
     {
         $request->validate([
             'notificationId' => 'required|string',
-            'userId'         => 'required|string',
+            'userId' => 'required|string',
         ]);
 
         $notification = Notification::where('notificationId', $request->notificationId)
-                                    ->where('userId', $request->userId)
-                                    ->first();
+            ->where('userId', $request->userId)
+            ->first();
 
         if (!$notification) {
             return response()->json([
@@ -117,7 +112,6 @@ class NotificationController extends Controller
         ], 200);
     }
 
-    // --- HR views audit logs ---
     public function getAuditLogs(Request $request)
     {
         $request->validate([
@@ -125,7 +119,7 @@ class NotificationController extends Controller
         ]);
 
         $logs = \App\Models\AuditLog::orderBy('created_at', 'desc')
-                                    ->get();
+            ->get();
 
         return response()->json([
             'auditLogs' => $logs,

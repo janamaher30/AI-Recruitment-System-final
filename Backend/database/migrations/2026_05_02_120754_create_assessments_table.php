@@ -4,28 +4,30 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     public function up(): void
     {
+        Schema::dropIfExists('assessments');
+
         Schema::create('assessments', function (Blueprint $table) {
-            $table->string('assessmentId', 36)->primary();
-            $table->string('candidateId', 36); // references candidates table
-            $table->string('jobId', 36);        // references jobs table
-            $table->integer('duration')->default(60);
-            $table->float('score')->nullable();
-            $table->enum('status', ['ACTIVE', 'COMPLETED', 'FLAGGED'])->default('ACTIVE');
-            $table->dateTime('startTime')->nullable();
-            $table->dateTime('endTime')->nullable();
-            $table->integer('attempts')->default(0);
-            $table->integer('proctorFlags')->default(0);
-            $table->string('difficultyLevel', 20)->default('Medium');
+            $table->id();
+
+            $table->foreignUuid('candidate_id')
+                ->references('userId')
+                ->on('users')
+                ->onDelete('cascade');
+
+            $table->timestamp('started_at')->useCurrent();
+            $table->timestamp('expires_at')->nullable();
+            $table->integer('total_score')->default(0);
+            $table->string('status')->default('in_progress'); // progress, completed, expired, flagged
+
+            $table->integer('violation_count')->default(0);
+            $table->boolean('is_flagged')->default(false);
+
             $table->timestamps();
-            // foreign keys removed — candidates and jobs tables
-            // are managed by teammates and will be linked later
         });
     }
-
     public function down(): void
     {
         Schema::dropIfExists('assessments');

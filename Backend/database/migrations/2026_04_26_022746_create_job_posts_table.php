@@ -17,8 +17,20 @@ return new class extends Migration {
             $table->string('title');
             $table->text('description');
             $table->string('location');
+            $table->string('company');
             $table->decimal('salary', 10, 2)->nullable();
-            $table->foreignId('admin_id')->nullable()->constrained('users')->onDelete('cascade');
+
+            $table->foreignUuid('admin_id')
+                ->nullable()
+                ->references('userId')
+                ->on('users')
+                ->onDelete('cascade');
+
+            $table->foreignId('requisition_id')
+                ->nullable()
+                ->constrained('job_requisitions')
+                ->onDelete('set null');
+
             $table->timestamps();
         });
     }

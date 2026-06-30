@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     public function up(): void
     {
         Schema::create('notifications', function (Blueprint $table) {
@@ -22,13 +21,13 @@ return new class extends Migration
                 'STATUS_CHANGE',
                 'INTERVIEW_SCHEDULED',
                 'OFFER_SENT',
-                'RED_FLAG_RAISED'
+                'RED_FLAG_RAISED',
+                'SYSTEM'
             ]);
             $table->string('message', 500);
             $table->boolean('is_read')->default(false);
             $table->timestamps();
-            // foreign key removed — users table structure
-            // will be finalized when team merges all migrations
+
         });
     }
 

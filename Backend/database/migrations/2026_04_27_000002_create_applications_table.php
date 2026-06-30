@@ -10,15 +10,18 @@ return new class extends Migration {
     {
         Schema::create('applications', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->foreignId('job_requisition_id')->constrained('job_posts');
-            $table->string('cv_path');
 
+            $table->foreignUuid('user_id')
+                ->references('userId')
+                ->on('users')
+                ->onDelete('cascade');
+
+            $table->foreignId('job_requisition_id')->constrained('job_posts');
             $table->string('status')->default('pending');
+
             $table->timestamps();
         });
     }
-
 
     public function down(): void
     {

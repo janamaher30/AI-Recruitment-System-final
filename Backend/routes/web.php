@@ -3,79 +3,90 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\JobPostController;
 use App\Http\Controllers\ApplicationController;
-use App\Http\Controllers\NameController;
 use App\Http\Controllers\AssessmentController;
+use App\Http\Controllers\JobRequisitionController;
 use Illuminate\Support\Facades\Route;
-
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-*/
+use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
 
 Route::get('/', function () {
-    return view('welcome');
+    return file_get_contents(public_path('Landing/index.html'));
 });
 
-// الـ Dashboard يعرض الوظائف للجميع بعد تسجيل الدخول
-Route::get('/dashboard', [JobPostController::class, 'index'])
-    ->middleware(['auth', 'verified'])
-    ->name('dashboard');
 
-// لينك عرض الوظائف الصريح (حل مشكلة MethodNotAllowed)
-Route::get('/jobs', [JobPostController::class, 'index'])
-    ->middleware(['auth'])
-    ->name('jobs.index');
 
-Route::middleware('auth')->group(function () {
+Route::get('/jobs', [JobPostController::class, 'index'])->name('jobs.index');
+
+    Route::get('/dashboard', [JobPostController::class, 'index'])->name('dashboard');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
 
-/*
-|--------------------------------------------------------------------------
-| Admin Routes (ADMIN)
-|--------------------------------------------------------------------------
-*/
-Route::middleware(['auth', 'role:ADMIN'])->group(function () {
-    // إدارة الوظائف
-    Route::get('/jobs/create', [JobPostController::class, 'create'])->name('jobs.create');
-    Route::post('/jobs', [JobPostController::class, 'store'])->name('jobs.store');
-    Route::get('/jobs/{id}/edit', [JobPostController::class, 'edit'])->name('jobs.edit');
-    Route::put('/jobs/{id}', [JobPostController::class, 'update'])->name('jobs.update');
-    Route::delete('/jobs/{id}', [JobPostController::class, 'destroy'])->name('jobs.delete');
+    Route::post('/apply', [ApplicationController::class, 'store'])
+        ->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class]);
 
-    // إدارة المتقدمين
-    Route::get('/admin/jobs/{job_id}/candidates', [ApplicationController::class, 'adminIndex'])->name('admin.jobs.candidates');
-    Route::patch('/admin/applications/{id}/status', [ApplicationController::class, 'updateStatus'])->name('admin.applications.updateStatus');
-});
-
-/*
-|--------------------------------------------------------------------------
-| Candidate Routes (CANDIDATE)
-|--------------------------------------------------------------------------
-*/
-Route::middleware(['auth', 'role:CANDIDATE'])->group(function () {
-    // التقديم على الوظائف
-    Route::get('/apply/{job_id}', [ApplicationController::class, 'create'])->name('apply.page');
-    Route::post('/apply', [ApplicationController::class, 'store'])->name('apply.store');
     Route::get('/my-applications', [ApplicationController::class, 'index'])->name('my.applications');
-
-    // راوت بدء الامتحان (حل مشكلة الـ 404 في image_6ca09e.png)
-    // ملاحظة: شيلنا كلمة api من اللينك عشان يشتغل من الـ web.php
     Route::get('/start-exam', [AssessmentController::class, 'start'])->name('exam.start');
-});
+    
+    Route::get('/interviews', function () {
+        return file_get_contents(public_path('HR/interviewlist/interviewlist.html'));
+    })->name('interviews');
 
-/*
-|--------------------------------------------------------------------------
-| Extra Routes
-|--------------------------------------------------------------------------
-*/
-Route::get('/about/{name?}', function ($name = 'Insert your name') {
-    return view('about', compact('name'));
-});
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::get('/interviews', function () {
+    return file_get_contents(public_path('HR/interviewlist/interviewlist.html'));
+})->name('interviews');
 
-Route::post('/send_name', [NameController::class, 'ShowMyName']);
+        Route::get('/dashboard', function () {
+            return file_get_contents(public_path('HR/dashboard/dashboard.html'));
+        })->name('dashboard');
+
+        Route::get('/candidates', function () {
+            return file_get_contents(public_path('HR/candidatelist/candidatelist.html'));
+        })->name('candidates');
+
+        Route::get('/jobs/list', function () {
+            return file_get_contents(public_path('HR/joblist/joblist.html'));
+        })->name('jobs.list');
+
+        Route::get('/jobs/create', function () {
+            $path = public_path('HR/dashboard/post-job.html');
+            return file_exists($path) ? file_get_contents($path) : response("File not found", 404);
+        });
+
+        Route::get('/feedback', function () {
+            return file_get_contents(public_path('HR/feedback/feedback.html'));
+        })->name('feedback');
+
+        Route::get('/offer', function () {
+            return file_get_contents(public_path('HR/offer/offer.html'));
+        })->name('offer');
+
+        Route::prefix('api')->group(function () {
+            Route::get('/interviews', function () {
+                $interviews = DB::table('applications')
+                    ->join('users', 'applications.user_id', '=', 'users.userId')
+                    ->select('applications.id as interviewId', 'users.name as candidateName', 'applications.status')
+                    ->get();
+                return response()->json(['interviews' => $interviews]);
+            });
+
+            Route::get('/candidates/pipeline', function () {
+                $candidates = DB::table('applications')
+                    ->join('users', 'applications.user_id', '=', 'users.userId')
+                    ->where('users.role', '=', 'CANDIDATE')
+                    ->select('users.userId as id', 'users.name', 'applications.status')
+                    ->get();
+                return response()->json(['candidates' => $candidates]);
+            });
+        });
+
+        Route::get('/requisitions/create', function () {
+            $path = public_path('HR/dashboard/create-requisition.html');
+            return file_exists($path) ? file_get_contents($path) : response("Not Found", 404);
+        })->name('requisitions.create');
+
+        Route::post('/requisitions/{id}/approve', [JobRequisitionController::class, 'approve'])->name('requisitions.approve');
+    });
 
 require __DIR__ . '/auth.php';

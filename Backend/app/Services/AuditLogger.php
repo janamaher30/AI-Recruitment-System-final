@@ -11,7 +11,9 @@ class AuditLogger
     private static ?AuditLogger $instance = null;
 
     // private constructor — no one can do "new AuditLogger()" directly
-    private function __construct() {}
+    private function __construct()
+    {
+    }
 
     // get the single instance
     public static function getInstance(): AuditLogger
@@ -33,14 +35,14 @@ class AuditLogger
         ?string $details = null
     ): void {
         AuditLog::create([
-            'logId'          => Str::uuid(),
-            'userId'         => $userId,
-            'actionType'     => $actionType,
+            'logId' => Str::uuid(),
+            'userId' => $userId,
+            'actionType' => $actionType,
             'affectedRecord' => $affectedRecord,
-            'affectedTable'  => $affectedTable,
-            'previousValue'  => $previousValue,
-            'newValue'       => $newValue,
-            'details'        => $details,
+            'affectedTable' => $affectedTable,
+            'previousValue' => $previousValue,
+            'newValue' => $newValue,
+            'details' => $details,
         ]);
     }
 
@@ -53,7 +55,7 @@ class AuditLogger
             actionType: 'ASSESSMENT_STARTED',
             affectedRecord: $assessmentId,
             affectedTable: 'assessments',
-            details: 'Assessment session started'
+            details: ' started'
         );
     }
 

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Notification extends Model
 {
@@ -19,7 +20,16 @@ class Notification extends Model
         'is_read',
     ];
 
-    // notification belongs to a user
+    protected static function boot()
+    {
+        parent::boot();
+        static::creating(function ($model) {
+            if (empty($model->notificationId)) {
+                $model->notificationId = (string) Str::uuid();
+            }
+        });
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class, 'userId', 'userId');

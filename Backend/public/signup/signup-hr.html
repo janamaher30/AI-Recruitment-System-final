@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Admin Sign Up - RecruitAI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<style>
+    :root {
+    --primary-color: #4318FF;
+    --text-main: #2B3674;
+    --bg-light: #f4f7fe;
+}
+html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden; 
+}
+.main-container {
+    height: 100vh;
+}
+.side-image {
+    background: linear-gradient(rgba(67, 24, 255, 0.5), rgba(67, 24, 255, 0.5)), 
+                url('../../assets/photo.png'); 
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    padding: 40px;
+}
+.selection-section {
+    display: flex;
+    align-items: flex-start; 
+    justify-content: center;
+    background-color: var(--bg-light);
+    height: 100vh;
+    overflow-y: auto;
+    padding-top: 60px; 
+    padding-bottom: 60px;
+}
+.signup-card {
+    width: 100%;
+    max-width: 550px;
+    padding: 0 40px; 
+    display: flex;
+    flex-direction: column;
+    margin-top: 0; 
+}
+.brand-logo {
+    color: var(--primary-color);
+    font-weight: 800;
+    font-size: 30px;
+    letter-spacing: -0.5px;
+    margin-bottom: 30px; 
+    display: flex;
+    align-items: center;
+}
+.role-card {
+    background: #fff;
+    border-radius: 20px;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+.role-card:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(67, 24, 255, 0.1);
+}
+.icon-box {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+}
+@media (max-width: 768px) {
+    .side-image { display: none; }
+    html, body { overflow-y: auto; }
+}
+.selection-section {
+    overflow-y: auto; 
+    padding-top: 50px;
+    padding-bottom: 50px;
+}
+.form-control {
+    border-radius: 12px;
+    padding: 12px;
+    border: 1px solid #E0E5F2;
+    background-color: #ffffff;
+}
+.form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25 shadow rgba(67, 24, 255, 0.1);
+}
+.btn-primary {
+    background-color: var(--primary-color);
+    border: none;
+    padding: 14px;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+.btn-primary:hover {
+    background-color: #3311CC;
+    transform: translateY(-2px);
+}
+</style>
+</head>
+<body>
+<div class="container-fluid p-0">
+    <div class="row g-0 main-container">        
+        <div class="col-md-5 side-image d-none d-md-flex text-center">
+            <h1 class="display-5 fw-bold">HR Admin</h1>
+            <p class="lead">Manage recruitment pipelines and <br> access advanced talent analytics.</p>
+        </div>
+        <div class="col-md-7 selection-section">
+            <div class="signup-card">                
+                <div class="brand-logo">Recruit <span>AI</span></div>                
+                <h2 class="mb-1 fw-bold" style="color: var(--text-main);">HR Registration</h2>
+                <p class="text-muted mb-4 small">Set up your HR account to start managing candidates.</p>
+                <form id="hrSignupForm" class="row g-3" novalidate>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Full Name</label>
+                        <input type="text" id="hrFullName" class="form-control" placeholder="Ex: Ahmed Ali" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold"> ID</label>
+                        <input type="text" id="employeeId" class="form-control" placeholder="14 digit number" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold">Official Email Address</label>
+                        <input type="email" id="hrEmail" class="form-control" placeholder="ahmed@company.com" required>
+                    </div>
+    
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Password</label>
+                        <div class="input-group">
+                            <input type="password" id="hrPassword" class="form-control" placeholder="••••••••" required>
+                            <button class="btn btn-outline-secondary border-start-0" type="button" id="toggleHrPass" style="border-radius: 0 12px 12px 0; border-color: #E0E5F2;">
+                                <i class="bi bi-eye-slash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Confirm Password</label>
+                        <div class="input-group">
+                            <input type="password" id="hrConfirmPassword" class="form-control" placeholder="••••••••" required>
+                            <button class="btn btn-outline-secondary border-start-0" type="button" id="toggleHrConfirm" style="border-radius: 0 12px 12px 0; border-color: #E0E5F2;">
+                                <i class="bi bi-eye-slash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-12 mt-4">
+                        <button type="submit" id="hrBtn" class="btn btn-primary w-100 shadow-sm">
+                            <span id="hrBtnText">Authorize & Register</span>
+                            <span id="hrLoader" class="spinner-border spinner-border-sm d-none"></span>
+                        </button>
+                    </div>
+                </form>
+                <div class="text-center mt-4">
+                    <p class="text-muted small">Not a HR Admin?
+                        <a href="signup.html" class="fw-bold text-decoration-none" style="color: var(--primary-color);">Change role </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="hr-signup.js"></script>
+</body>
+</html>

@@ -9,7 +9,6 @@ $app->singleton(
     App\Http\Kernel::class
 );
 
-// التعديل هنا: غيرنا المسار لـ App\Console\Kernel
 $app->singleton(
     Illuminate\Contracts\Console\Kernel::class,
     App\Console\Kernel::class
